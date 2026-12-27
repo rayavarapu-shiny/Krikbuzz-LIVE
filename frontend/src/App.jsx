@@ -6,7 +6,7 @@ import {
 } from "react";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8001";
+const API_URL = "https://krikbuzz-live-production-bde239d5.up.railway.app";
 const MATCH_ID = "demo";
 
 function App() {
