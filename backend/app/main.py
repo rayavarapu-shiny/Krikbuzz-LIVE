@@ -48,11 +48,13 @@ app = FastAPI(
 )
 
 
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "https://krikbuzz-live-zeta-navy.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -60,6 +62,7 @@ app.add_middleware(
 )
 
 
+# Register API routers
 app.include_router(auth_router)
 app.include_router(balls_router)
 app.include_router(predictions_router)
@@ -67,6 +70,7 @@ app.include_router(chat_router)
 app.include_router(ask_router)
 
 
+# Create database tables
 Base.metadata.create_all(bind=engine)
 
 
@@ -234,13 +238,11 @@ async def websocket_endpoint(websocket: WebSocket):
                     or 0
                 )
 
-                # Detect completed match transitioning to a new match.
                 match_reset = (
                     last_status == "completed"
                     and current_status == "live"
                 )
 
-                # Also detect deleted ball history.
                 if last_seq > 0 and current_max_seq < last_seq:
                     match_reset = True
 
@@ -256,7 +258,6 @@ async def websocket_endpoint(websocket: WebSocket):
 
                 last_status = current_status
 
-                # Read only balls after the current sequence.
                 balls = (
                     db.query(Ball)
                     .filter(
@@ -286,7 +287,6 @@ async def websocket_endpoint(websocket: WebSocket):
                     last_seq = ball.seq
                     commentary_by_seq[ball.seq] = ball.commentary
 
-                # Check commentary updates for recently delivered balls.
                 recent_balls = (
                     db.query(Ball)
                     .filter(
