@@ -260,9 +260,6 @@ async def simulate_innings(db, innings, target=None):
             break
 
         over_number = legal_balls // 6
-
-        # Legal ball position is always 1 to 6.
-        # Extras do not increase the legal ball count.
         ball_number = (legal_balls % 6) + 1
 
         ball = generate_ball(
@@ -391,6 +388,10 @@ async def simulate_balls():
             await asyncio.sleep(MATCH_RESET_DELAY)
 
             reset_demo_data(db)
+
+            # Reset sequence for the next demo match.
+            _next_seq = 1
+
             update_match_status(db, "live")
 
             print("Starting next demo match...")
