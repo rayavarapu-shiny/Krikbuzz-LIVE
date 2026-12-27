@@ -400,6 +400,9 @@ async def simulate_balls():
             raise
 
         except Exception as error:
+            db.rollback()
+            initialize_sequence(db)
+
             print("SIMULATOR ERROR:", repr(error))
             await asyncio.sleep(5)
 
